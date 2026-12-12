@@ -1,16 +1,34 @@
-Router#configure terminal 
-Router(config)#key chain EIGRIP_KEYCHAIN 
-Router(config-keychain)#key 1 
-Router(config-keychain-key)#key-string EigrpHardenedPass5 
-Router(config-keychain-key)#exit 
-Router(config-keychain)#exit 
-Router(config)#interface gigabitEthernet 0/1 
-Router(config-if)#ip authentication mode eigrp 10 md5 
-Router(config-if)#ip authentication key-chain eigrp 10 EIGRIP_KEYCHAIN 
-Router(config-if)#exit 
-Router(config)#router eigrp 10 
-Router(config-router)#network 10.0.12.0 0.0.0.3 
-Router(config-router)#network 192.168.1.0 0.0.0.255 
-Router(config-router)#passive-interface gigabitEthernet 0/0 
-Router(config-router)#exit 
-Router(config)#end
+! ============================================================================
+! Control A2: EIGRP MD5 Cryptographic Neighbor Authentication (Router R1)
+! Device: R1
+! ============================================================================
+
+enable
+configure terminal
+
+! Define Key Chain for Cryptographic Authentication
+key chain EIGRP_KEYCHAIN
+ key 1
+  key-string EigrpHardenedPass5
+ exit
+exit
+
+! Apply MD5 Authentication to Transit Interface
+interface GigabitEthernet0/1
+ ip authentication mode eigrp 10 md5
+ ip authentication key-chain eigrp 10 EIGRP_KEYCHAIN
+exit
+
+! Configure EIGRP AS 10 & Suppress Routing Updates on LAN Interface
+router eigrp 10
+ network 10.0.12.0 0.0.0.3
+ network 192.168.1.0 0.0.0.255
+ passive-interface GigabitEthernet0/0
+exit
+
+end
+copy running-config startup-config
+
+! Verification Commands:
+! show running-config | begin key chain
+! show ip eigrp neighbors
