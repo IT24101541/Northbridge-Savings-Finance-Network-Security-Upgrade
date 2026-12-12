@@ -1,0 +1,98 @@
+! ============================================================================
+! Control D8: OSPF MD5 Message-Digest Area Authentication (R1, R2, R3)
+! ============================================================================
+
+! ----------------------------------------------------------------------------
+! Router R1 Configuration
+! ----------------------------------------------------------------------------
+enable
+configure terminal
+hostname R1
+
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+exit
+
+interface GigabitEthernet0/1
+ ip address 10.0.12.1 255.255.255.252
+ ip ospf message-digest-key 1 md5 OspfKey5
+ no shutdown
+exit
+
+router ospf 1
+ area 0 authentication message-digest
+ network 192.168.1.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+exit
+
+end
+copy running-config startup-config
+
+
+! ----------------------------------------------------------------------------
+! Router R2 Configuration
+! ----------------------------------------------------------------------------
+enable
+configure terminal
+hostname R2
+
+interface GigabitEthernet0/0
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+exit
+
+interface GigabitEthernet0/1
+ ip address 10.0.12.2 255.255.255.252
+ ip ospf message-digest-key 1 md5 OspfKey5
+ no shutdown
+exit
+
+interface GigabitEthernet0/2
+ ip address 10.0.23.1 255.255.255.252
+ ip ospf message-digest-key 1 md5 OspfKey5
+ no shutdown
+exit
+
+router ospf 1
+ area 0 authentication message-digest
+ network 192.168.2.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+exit
+
+end
+copy running-config startup-config
+
+
+! ----------------------------------------------------------------------------
+! Router R3 Configuration
+! ----------------------------------------------------------------------------
+enable
+configure terminal
+hostname R3
+
+interface GigabitEthernet0/0
+ ip address 192.168.3.1 255.255.255.0
+ no shutdown
+exit
+
+interface GigabitEthernet0/1
+ ip address 10.0.23.2 255.255.255.252
+ ip ospf message-digest-key 1 md5 OspfKey5
+ no shutdown
+exit
+
+router ospf 1
+ area 0 authentication message-digest
+ network 192.168.3.0 0.0.0.255 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+exit
+
+end
+copy running-config startup-config
+
+! Verification Commands:
+! show ip ospf neighbor
+! show ip ospf interface GigabitEthernet0/1
+! show ip route ospf
