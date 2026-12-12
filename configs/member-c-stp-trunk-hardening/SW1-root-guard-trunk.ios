@@ -1,0 +1,45 @@
+! ============================================================================
+! Controls C5 & C6: STP Root Bridge Hardening, Root Guard & Trunk Lockdown
+! Device: SW1 (Root Bridge / Distribution Switch)
+! ============================================================================
+
+enable
+configure terminal
+hostname SW1
+
+! Create Staff VLAN and Isolated Native VLAN
+vlan 10
+ name STAFF
+exit
+
+vlan 999
+ name NATIVE_UNUSED
+exit
+
+! Elect SW1 as Root Bridge for VLAN 10
+spanning-tree vlan 10 priority 4096
+
+! Harden Downlink Trunk to SW2 (Disable DTP & Isolate Native VLAN)
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,999
+exit
+
+! Harden Access/Test Port with Root Guard & Disable DTP
+interface FastEthernet0/2
+ switchport mode access
+ switchport access vlan 10
+ switchport nonegotiate
+ spanning-tree guard root
+exit
+
+end
+copy running-config startup-config
+
+! Verification Commands:
+! show spanning-tree vlan 10
+! show spanning-tree inconsistentports
+! show interfaces trunk
+! show interfaces GigabitEthernet0/1 switchport
