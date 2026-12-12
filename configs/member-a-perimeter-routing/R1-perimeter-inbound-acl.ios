@@ -1,0 +1,21 @@
+# Build the "Bouncer at the Gate" (Perimeter ACL)
+Router#configure terminal 
+Enter configuration commands, one per line. End with CNTL/Z. 
+Router(config)#ip access-list extended PERIMETER_INBOUND_ACL 
+Router(config-ext-nacl)#permit tcp any host 192.168.1.10 eq 443 
+Router(config-ext-nacl)#permit udp any host 10.0.12.1 eq 500 
+Router(config-ext-nacl)#permit udp any host 10.0.10.1 eq 4500 
+Router(config-ext-nacl)#permit udp any host 10.0.12.1 eq 443 
+Router(config-ext-nacl)#deny ip 10.0.0.0 0.255.255.255 any 
+Router(config-ext-nacl)#deny ip 172.16.0.0 0.15.255.255 any 
+Router(config-ext-nacl)#deny ip 192.168.0.0 0.0.255.255 any 
+Router(config-ext-nacl)#deny ip any any 
+Router(config-ext-nacl)#exit 
+Router(config)#interface gigabitEthernet 0/0 
+Router(config-if)#ip access-group PERIMETER_INBOUND_ACL in 
+Router(config-if)#exit 
+Router(config)#end 
+
+# Bouncer at the Gate (Perimeter ACL) – Verification Command(s)
+show ip access-lists PERIMETER_INBOUND_ACL
+show ip interface gigabitEthernet 0/1
