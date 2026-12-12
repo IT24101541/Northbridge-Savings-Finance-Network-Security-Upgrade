@@ -1,0 +1,42 @@
+! ============================================================================
+! Controls C5 & C6: Edge Port BPDU Guard & Trunk Lockdown
+! Device: SW2 (Downstream Access Switch)
+! ============================================================================
+
+enable
+configure terminal
+hostname SW2
+
+! Create Staff VLAN and Isolated Native VLAN
+vlan 10
+ name STAFF
+exit
+
+vlan 999
+ name NATIVE_UNUSED
+exit
+
+! Harden Uplink Trunk to SW1 (Disable DTP & Isolate Native VLAN)
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,999
+exit
+
+! Harden PC-Facing Access Ports with PortFast & BPDU Guard
+interface range FastEthernet0/2 - 4
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+exit
+
+end
+copy running-config startup-config
+
+! Verification Commands:
+! show spanning-tree vlan 10
+! show interfaces status
+! show interfaces trunk
+! show interfaces GigabitEthernet0/1 switchport
