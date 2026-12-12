@@ -1,0 +1,72 @@
+! ============================================================================
+! Controls B3 & B4: DHCP Snooping, Dynamic ARP Inspection (DAI) & Port Security
+! Device: Switch1 (Branch Access Switch)
+! ============================================================================
+
+enable
+configure terminal
+
+! ----------------------------------------------------------------------------
+! Part 1: VLAN 10 Assignment & Local LAN Defense (DHCP Snooping + DAI)
+! ----------------------------------------------------------------------------
+vlan 10
+ name STAFF
+exit
+
+interface range FastEthernet0/1 - 6
+ switchport mode access
+ switchport access vlan 10
+exit
+
+! Enable DHCP Snooping on VLAN 10
+ip dhcp snooping
+ip dhcp snooping vlan 10
+no ip dhcp snooping information option
+
+! Trust legitimate DHCP Server (Fa0/1) and Gateway Router (Fa0/2)
+interface range FastEthernet0/1 - 2
+ ip dhcp snooping trust
+exit
+
+! Rate-limit untrusted client/rogue ports (Fa0/3 - Fa0/6)
+interface range FastEthernet0/3 - 6
+ ip dhcp snooping limit rate 10
+exit
+
+! Enable Dynamic ARP Inspection (DAI) on VLAN 10
+ip arp inspection vlan 10
+ip arp inspection validate src-mac dst-mac ip
+
+interface range FastEthernet0/1 - 2
+ ip arp inspection trust
+exit
+
+! ----------------------------------------------------------------------------
+! Part 2: Switch Port Defense (Sticky MAC & Violation Actions)
+! ----------------------------------------------------------------------------
+! Staff Access Ports: Max 1 MAC, Shutdown on violation
+interface range FastEthernet0/3 - 4
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+exit
+
+! Shared/Multi-Device Port: Max 2 MACs, Restrict on violation
+interface FastEthernet0/6
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+exit
+
+end
+copy running-config startup-config
+
+! Verification Commands:
+! show ip dhcp snooping
+! show ip dhcp snooping binding
+! show ip arp inspection vlan 10
+! show ip arp inspection interfaces
+! show port-security
+! show port-security interface FastEthernet0/3
