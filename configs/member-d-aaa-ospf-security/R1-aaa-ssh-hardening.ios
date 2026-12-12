@@ -1,0 +1,39 @@
+! ============================================================================
+! Control D7: Local Router AAA Hardening & SSHv2 Administrative Access
+! Device: R1
+! ============================================================================
+
+enable
+configure terminal
+hostname R1
+
+interface GigabitEthernet0/0
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+exit
+
+! Configure Local Privileged Account & Enable Secret
+username admin privilege 15 secret NB@1234
+enable secret EN@1234
+
+! Enable AAA New-Model Authentication
+aaa new-model
+aaa authentication login default local
+
+! Configure SSH Version 2 & Disable Telnet on VTY Lines
+ip domain-name northbridge.local
+crypto key generate rsa
+1024
+ip ssh version 2
+
+line vty 0 4
+ login authentication default
+ transport input ssh
+exit
+
+end
+copy running-config startup-config
+
+! Verification Commands:
+! show running-config
+! show ip ssh
