@@ -1,0 +1,16 @@
+Router#configure terminal 
+Router(config)#key chain EIGRIP_KEYCHAIN 
+Router(config-keychain)#key 1 
+Router(config-keychain-key)#key-string EigrpHardenedPass5 
+Router(config-keychain-key)#exit 
+Router(config-keychain)#exit 
+Router(config)#interface gigabitEthernet 0/1 
+Router(config-if)#ip authentication mode eigrp 10 md5 
+Router(config-if)#ip authentication key-chain eigrp 10 EIGRIP_KEYCHAIN 
+Router(config-if)#exit 
+Router(config)#router eigrp 10 
+Router(config-router)#network 10.0.12.0 0.0.0.3 
+Router(config-router)#network 192.168.1.0 0.0.0.255 
+Router(config-router)#passive-interface gigabitEthernet 0/0 
+Router(config-router)#exit 
+Router(config)#end
